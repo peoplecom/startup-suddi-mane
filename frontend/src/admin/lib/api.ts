@@ -1,7 +1,9 @@
 // src/admin/lib/api.ts
 import type { EditorialSection, KeyFact } from "@/types/story";
 
-const API_URL = import.meta.env["VITE_API_URL"] ?? "http://localhost:4000/api/v1";
+const API_URL =
+    import.meta.env["VITE_API_URL"] ??
+    (import.meta.env.DEV ? "http://localhost:4000/api/v1" : "/api/v1");
 
 // ── Auth token (module-level, memory only — XSS-safe) ───────────────────
 let currentToken: string | null = null;

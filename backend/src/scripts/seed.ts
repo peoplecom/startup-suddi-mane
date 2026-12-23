@@ -360,20 +360,21 @@ function readTimeOf(text: string): number {
 }
 
 async function seed(): Promise<void> {
+    const adminOnly = process.argv.includes('--admin-only');
     await connectDB();
-    logger.info('Seeding database…');
+    logger.info(adminOnly ? 'Seeding admin account…' : 'Seeding database…');
 
-    // 1. Categories
-    for (const c of SEED_CATEGORIES) {
-        await Category.updateOne(
-            { slug: c.slug },
-            { $setOnInsert: { name: c.name, slug: c.slug, description: c.description, order: c.order } },
-            { upsert: true },
-        );
+    if (!adminOnly) {
+        for (const c of SEED_CATEGORIES) {
+            await Category.updateOne(
+                { slug: c.slug },
+                { $setOnInsert: { name: c.name, slug: c.slug, description: c.description, order: c.order } },
+                { upsert: true },
+            );
+        }
+        logger.info(`Categories ensured: ${SEED_CATEGORIES.length}`);
     }
-    logger.info(`Categories ensured: ${SEED_CATEGORIES.length}`);
 
-    // 2. Admin user
     const passwordHash = await bcrypt.hash(env.ADMIN_PASSWORD, 12);
     const adminResult = await User.updateOne(
         { email: env.ADMIN_EMAIL.toLowerCase() },
@@ -390,9 +391,14 @@ async function seed(): Promise<void> {
     );
     const admin = await User.findOne({ email: env.ADMIN_EMAIL.toLowerCase() });
     if (!admin) throw new Error('Failed to create/find admin user');
-    logger.info(`Admin user ready: ${admin.email} (${adminResult.upsertedCount ? 'created' : 'existing'})`);
+    logger.info(`Admin user ready (${adminResult.upsertedCount ? 'created' : 'existing'})`);
 
-    // 3. Stories
+    if (adminOnly) {
+        logger.info('Admin-only seed complete.');
+        await disconnectDB();
+        return;
+    }
+
     let created = 0;
     const now = Date.now();
 

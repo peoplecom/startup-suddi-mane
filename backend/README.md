@@ -49,7 +49,8 @@ bash
 npm run dev         # tsx watch
 npm run build       # compile to dist/
 npm run start       # run the compiled build
-npm run seed        # idempotent: categories + admin + 24 fictional stories
+npm run seed         # idempotent: categories + admin + 24 fictional stories
+npm run seed:admin   # idempotently create only the admin from ADMIN_* settings
 npm run test        # vitest + supertest + mongodb-memory-server
 npm run lint        # eslint
 npm run typecheck   # tsc --noEmit
