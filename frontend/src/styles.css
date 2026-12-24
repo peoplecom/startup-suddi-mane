@@ -10,6 +10,20 @@
 
 @custom-variant dark (&:is(.dark *));
 
+.header-category-nav {
+  scrollbar-width: thin;
+  scrollbar-color: #a3aaa7 transparent;
+}
+
+.header-category-nav::-webkit-scrollbar {
+  height: 3px;
+}
+
+.header-category-nav::-webkit-scrollbar-thumb {
+  background-color: #a3aaa7;
+  border-radius: 999px;
+}
+
 /* Solid colours only. No gradients, shadows or blur anywhere. */
 @theme inline {
   --radius-sm: 2px;

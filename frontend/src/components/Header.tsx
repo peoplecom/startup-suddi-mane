@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { useApi } from "@/lib/use-api";
 import { getCategories } from "@/lib/api"; // 👈 Correct import
 import { getCategoryLabel } from "@/i18n/categoryLabel";
+import { categories as defaultCategories } from "@/data/categories";
 
 export const LINKEDIN_URL = "https://www.linkedin.com/company/startup-news-room/";
 export const INSTAGRAM_URL = "https://www.instagram.com/startupnewsroom";
@@ -78,11 +79,11 @@ export function Header() {
   // 👇 Fixed: Using getCategories() directly 👇
   const { data: liveCats } = useApi(() => getCategories(), []);
 
-  // Build the dynamic NAV array
+  const categoryItems = liveCats?.length ? liveCats : defaultCategories;
   const NAV = [
     { slug: "/", label: t("nav.all"), isCustom: true },
     { slug: "/latest", label: t("home.latestUpdates"), isCustom: true },
-    ...(liveCats?.map((c) => ({ slug: c.slug, label: c.name })) || []),
+    ...categoryItems.map((c) => ({ slug: c.slug, label: c.name })),
   ];
 
   const [hidden, setHidden] = useState(false);
@@ -138,8 +139,8 @@ export function Header() {
               </motion.div>
             </Link>
 
-            <nav aria-label={t("footer.categories")} className="hidden h-full lg:block">
-              <ul className="flex h-full items-center gap-0">
+            <nav aria-label={t("footer.categories")} className="header-category-nav hidden h-full min-w-0 flex-1 overflow-x-auto xl:block">
+              <ul className="flex h-full w-max min-w-full items-center gap-0">
                 {NAV.map((n) => (
                   <li key={n.slug || "home"} className="relative h-full flex items-center">
                     <NavLink item={n} className={cn("font-label flex h-full items-center whitespace-nowrap px-2 text-[0.75rem] leading-none font-semibold transition-colors duration-300 ease-out", active === n.slug ? "text-[#101312]" : "text-[#565C5A] hover:text-signal")} />
@@ -153,16 +154,16 @@ export function Header() {
               <button type="button" aria-label={t("header.search")} onClick={() => setSearchOpen(true)} className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[#101312] transition-colors duration-200 hover:bg-black/5 hover:text-signal">
                 <Search className="h-4 w-4" />
               </button>
-              <ThemeToggle className="hidden lg:inline-flex text-[#101312] hover:bg-black/5" />
-              <Link to="/post-news" className="hidden lg:inline-flex min-h-[38px] items-center justify-center rounded-[4px] border border-[#101312] px-4 text-xs font-semibold text-[#101312] transition-colors duration-200 hover:bg-black/5">
+              <ThemeToggle className="hidden xl:inline-flex text-[#101312] hover:bg-black/5" />
+              <Link to="/post-news" className="hidden xl:inline-flex min-h-[38px] items-center justify-center rounded-[4px] border border-[#101312] px-4 text-xs font-semibold text-[#101312] transition-colors duration-200 hover:bg-black/5">
                 {t("nav.postNews")}
               </Link>
-              <a href="#newsletter" className="ml-2 hidden lg:inline-flex min-h-[38px] items-center justify-center rounded-[4px] bg-[#101312] px-4 text-xs font-semibold text-[#F2F4F3] transition-colors duration-200 hover:bg-signal hover:text-white">
+              <a href="#newsletter" className="ml-2 hidden xl:inline-flex min-h-[38px] items-center justify-center rounded-[4px] bg-[#101312] px-4 text-xs font-semibold text-[#F2F4F3] transition-colors duration-200 hover:bg-signal hover:text-white">
                 {t("header.subscribe")}
               </a>
 
               <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
-                <Dialog.Trigger aria-label={t("header.openMenu")} className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[#101312] transition-colors duration-200 hover:bg-black/5 lg:hidden">
+                <Dialog.Trigger aria-label={t("header.openMenu")} className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[#101312] transition-colors duration-200 hover:bg-black/5 xl:hidden">
                   <Menu className="h-5 w-5" />
                 </Dialog.Trigger>
                 <Dialog.Portal>
